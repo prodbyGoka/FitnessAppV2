@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#0d0d12"/>
+<title>FIT — Fitness Tracker</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+/* ══ THEME VARIABLES ══ */
+:root,[data-theme="dark"]{
+  --bg:#0d0d12;--bg2:#13131a;--bg3:#1a1a24;--card:#16161f;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);--border3:rgba(255,255,255,0.18);
+  --text:#f2f2f8;--text2:#a0a0b8;--text3:#555568;
+  --green:#21d97a;--green-dim:rgba(33,217,122,0.12);--green-border:rgba(33,217,122,0.3);
+  --blue:#5b9bff;--blue-dim:rgba(91,155,255,0.12);--blue-border:rgba(91,155,255,0.3);
+  --orange:#ff8c42;--orange-dim:rgba(255,140,66,0.12);--orange-border:rgba(255,140,66,0.3);
+  --red:#ff4d6d;--red-dim:rgba(255,77,109,0.12);--red-border:rgba(255,77,109,0.3);
+  --purple:#a78bfa;--purple-dim:rgba(167,139,250,0.12);--purple-border:rgba(167,139,250,0.3);
+  --yellow:#ffd166;--yellow-dim:rgba(255,209,102,0.12);
+  --gold:#f0c040;--gold-dim:rgba(240,192,64,0.15);
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+  --font:'Plus Jakarta Sans',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:14px;--rs:10px;
+}
+[data-theme="light"]{
+  --bg:#f5f5fa;--bg2:#ffffff;--bg3:#eeeef5;--card:#ffffff;
+  --border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.11);--border3:rgba(0,0,0,0.16);
+  --text:#0d0d1a;--text2:#50507a;--text3:#a0a0b8;
+  --green:#16b865;--green-dim:rgba(22,184,101,0.1);--green-border:rgba(22,184,101,0.3);
+  --blue:#3b7ff5;--blue-dim:rgba(59,127,245,0.1);--blue-border:rgba(59,127,245,0.3);
+  --orange:#e06e20;--orange-dim:rgba(224,110,32,0.1);--orange-border:rgba(224,110,32,0.3);
+  --red:#e02045;--red-dim:rgba(224,32,69,0.1);--red-border:rgba(224,32,69,0.3);
+  --purple:#7c5ce8;--purple-dim:rgba(124,92,232,0.1);--purple-border:rgba(124,92,232,0.3);
+  --yellow:#d4a000;--yellow-dim:rgba(212,160,0,0.1);
+  --gold:#c89a00;--gold-dim:rgba(200,154,0,0.12);
+  --shadow:0 2px 16px rgba(0,0,0,0.08);
+}
+
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden;transition:background .25s,color .25s}
+.app{display:flex;flex-direction:column;height:100dvh;max-width:500px;margin:0 auto;position:relative}
+
+/* ══ AUTH SCREEN ══ */
+.auth-screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:1000;transition:background .25s}
+.auth-screen.hidden{display:none}
+.auth-logo{font-size:42px;font-weight:800;letter-spacing:-2px;margin-bottom:4px}
+.auth-logo em{color:var(--green);font-style:normal}
+.auth-tagline{font-size:13px;color:var(--text3);margin-bottom:36px;letter-spacing:.02em}
+.auth-card{background:var(--card);border:0.5px solid var(--border2);border-radius:20px;padding:24px;width:100%;max-width:380px;box-shadow:var(--shadow)}
+.auth-tabs{display:flex;gap:0;background:var(--bg3);border-radius:var(--rs);padding:3px;margin-bottom:20px}
+.auth-tab{flex:1;padding:8px;font-size:13px;font-weight:600;border:none;border-radius:8px;background:transparent;color:var(--text3);cursor:pointer;transition:all .2s}
+.auth-tab.active{background:var(--card);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.auth-error{background:var(--red-dim);border:0.5px solid var(--red-border);border-radius:var(--rs);padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:14px;display:none}
+.field-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;display:block}
+
+/* ══ TOP BAR ══ */
+.topbar{flex-shrink:0;background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px}
+.app-logo{font-size:18px;font-weight:800;letter-spacing:-0.5px}
+.app-logo em{color:var(--green);font-style:normal}
+.topbar-mid{flex:1}
+.topbar-sync{font-size:10px;font-family:var(--mono);color:var(--text3);display:flex;align-items:center;gap:5px}
+.sync-dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0}
+.sync-dot.busy{background:var(--yellow);animation:spin .8s linear infinite}
+.sync-dot.off{background:var(--red)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{width:34px;height:34px;border-radius:50%;border:0.5px solid var(--border2);background:var(--bg3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;flex-shrink:0}
+.icon-btn:hover{background:var(--border2)}
+.icon-btn svg{width:16px;height:16px;stroke:var(--text2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.avatar-btn{width:34px;height:34px;border-radius:50%;border:2px solid var(--green-border);background:var(--green-dim);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;font-weight:700;color:var(--green);flex-shrink:0;position:relative}
+.role-dot{position:absolute;bottom:-1px;right:-1px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bg2);font-size:7px;display:flex;align-items:center;justify-content:center}
+
+/* ══ NAVIGATION ══ */
+.nav{flex-shrink:0;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;padding:0 4px}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex-shrink:0;padding:12px 14px;font-size:12px;font-weight:600;color:var(--text3);background:none;border:none;border-bottom:2.5px solid transparent;cursor:pointer;transition:all .18s;white-space:nowrap;letter-spacing:.01em}
+.nb.active{color:var(--green);border-bottom-color:var(--green)}
+.nb:hover:not(.active){color:var(--text2)}
+
+/* ══ PAGES ══ */
+.pages{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:24px}
+.page{display:none;padding:0}.page.active{display:block}
+
+/* ══ CARDS ══ */
+.card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r);margin:12px;padding:18px;box-shadow:var(--shadow);transition:background .25s,border-color .25s}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.09em;display:flex;align-items:center;gap:7px}
+.card-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* ══ INPUTS ══ */
+input,select,textarea{width:100%;padding:11px 14px;font-size:14px;font-family:var(--font);background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--rs);color:var(--text);outline:none;margin-bottom:10px;transition:all .15s;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green);background:var(--green-dim);box-shadow:0 0 0 3px rgba(33,217,122,0.08)}
+input::placeholder,textarea::placeholder{color:var(--text3);font-size:13px}
+input[type=range]{padding:5px 0;background:transparent;border:none;margin-bottom:0;accent-color:var(--green)}
+select option{background:var(--bg2);color:var(--text)}
+
+/* ══ BUTTONS ══ */
+.btn{padding:12px 18px;font-size:14px;font-weight:600;font-family:var(--font);border-radius:var(--rs);border:none;cursor:pointer;transition:all .15s;width:100%;display:block;letter-spacing:.01em}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--green);color:#0d0d12}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:0.5px solid var(--border2)}
+.btn-secondary:hover{border-color:var(--green);color:var(--green)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:0.5px solid var(--red-border)}
+.btn-danger:hover{background:rgba(255,77,109,.2)}
+.btn-sm{padding:8px 14px;font-size:12px;width:auto;display:inline-block}
+.btn-outline{background:transparent;color:var(--text);border:0.5px solid var(--border2)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.irow{display:flex;gap:8px;align-items:center}
+.irow input{margin-bottom:0;flex:1}
+
+/* ══ STAT GRID ══ */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-box{background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--rs);padding:14px}
+.stat-lbl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.stat-val{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.stat-unit{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* ══ PROGRESS ══ */
+.prog-wrap{margin:10px 0}
+.prog-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:500}
+.prog-track{height:7px;background:var(--bg3);border-radius:99px;overflow:hidden;border:0.5px solid var(--border)}
+.prog-bar{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+/* ══ LIST ITEMS ══ */
+.list-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:0.5px solid var(--border)}
+.list-item:last-child{border-bottom:none;padding-bottom:0}
+.li-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.li-main{flex:1;min-width:0}
+.li-title{font-size:14px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.li-right{font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.del-btn{width:28px;height:28px;border-radius:50%;background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.del-btn:hover{background:var(--red-dim);color:var(--red)}
+
+/* ══ TAGS / BADGES ══ */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tag-owner{background:var(--gold-dim);color:var(--gold);border:0.5px solid rgba(240,192,64,.3)}
+.tag-admin{background:var(--purple-dim);color:var(--purple);border:0.5px solid var(--purple-border)}
+.tag-member{background:var(--bg3);color:var(--text3);border:0.5px solid var(--border2)}
+.tag-banned{background:var(--red-dim);color:var(--red);border:0.5px solid var(--red-border)}
+.tag-green{background:var(--green-dim);color:var(--green);border:0.5px solid var(--green-border)}
+.tag-blue{background:var(--blue-dim);color:var(--blue);border:0.5px solid var(--blue-border)}
+.tag-demo{background:var(--orange-dim);color:var(--orange);border:0.5px solid var(--orange-border)}
+
+/* ══ PROFILE DROPDOWN ══ */
+.profile-menu{position:absolute;top:calc(100% + 8px);right:12px;background:var(--card);border:0.5px solid var(--border2);border-radius:var(--r);padding:8px;min-width:200px;z-index:200;box-shadow:var(--shadow);display:none}
+.profile-menu.open{display:block;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.pm-header{padding:10px 10px 12px;border-bottom:0.5px solid var(--border)}
+.pm-name{font-size:15px;font-weight:700}
+.pm-user{font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px}
+.pm-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--rs);cursor:pointer;font-size:13px;font-weight:500;color:var(--text);transition:background .15s;margin-top:4px}
+.pm-item:hover{background:var(--bg3)}
+.pm-item svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.pm-item.danger{color:var(--red)}
+
+/* ══ AI OUTPUT ══ */
+.ai-out{background:var(--bg3);border:0.5px solid var(--border);border-left:3px solid var(--green);border-radius:0 var(--rs) var(--rs) 0;padding:14px 16px;font-size:13px;color:var(--text2);line-height:1.75;white-space:pre-wrap;min-height:52px;font-family:var(--mono)}
+.ai-out.loading::after{content:'▊';animation:cur .6s infinite;color:var(--green)}
+@keyframes cur{50%{opacity:0}}
+
+/* ══ TABS ══ */
+.tab-row{display:flex;background:var(--bg3);border-radius:var(--rs);padding:3px;gap:3px;margin-bottom:16px}
+.tab-btn{flex:1;padding:9px;font-size:12px;font-weight:600;border-radius:8px;background:transparent;color:var(--text3);border:none;cursor:pointer;transition:all .18s}
+.tab-btn.active{background:var(--card);color:var(--text);box-shadow:0 1px 8px rgba(0,0,0,.15)}
+
+/* ══ COMPETITION CARD ══ */
+.comp-card{background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px;position:relative;overflow:hidden}
+.comp-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r) var(--r) 0 0}
+.comp-card.gold::before{background:linear-gradient(90deg,var(--gold),#ffa500)}
+.comp-card.silver::before{background:linear-gradient(90deg,#b0b0c8,#d0d0e0)}
+.comp-card.bronze::before{background:linear-gradient(90deg,#cd7f32,#e09050)}
+.comp-card.active::before{background:linear-gradient(90deg,var(--green),var(--blue))}
+.comp-title{font-size:15px;font-weight:700;margin-bottom:4px}
+.comp-meta{font-size:11px;color:var(--text3);margin-bottom:10px}
+.leaderboard-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--border)}
+.leaderboard-row:last-child{border-bottom:none}
+.lb-rank{font-family:var(--mono);font-size:13px;font-weight:700;width:24px;text-align:center;flex-shrink:0}
+.lb-rank.gold{color:var(--gold)}.lb-rank.silver{color:#aaa}.lb-rank.bronze{color:#cd7f32}
+.lb-name{flex:1;font-size:13px;font-weight:500}
+.lb-val{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--green)}
+.trophy{font-size:14px}
+
+/* ══ USER CARD (admin panel) ══ */
+.user-card{background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.user-avatar{width:40px;height:40px;border-radius:50%;background:var(--green-dim);border:1.5px solid var(--green-border);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--green);flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-sub{font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px}
+.user-actions{display:flex;gap:6px;align-items:center}
+
+/* ══ ROUTE CARD ══ */
+.route-card{background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:8px}
+.route-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.route-name{font-size:14px;font-weight:600}
+.route-km{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--purple)}
+.route-meta{font-size:11px;color:var(--text3)}
+
+/* ══ WEIGHT LOG ══ */
+.wlog-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--border)}
+.wlog-item:last-child{border-bottom:none}
+.wlog-date{font-family:var(--mono);font-size:11px;color:var(--text3);min-width:64px}
+.wlog-val{font-family:var(--mono);font-size:15px;font-weight:600}
+.wlog-diff{font-family:var(--mono);font-size:11px;margin-left:auto;font-weight:600}
+
+/* ══ SECTION DIVIDER ══ */
+.section-divider{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.09em;padding:16px 12px 8px;display:flex;align-items:center;gap:8px}
+.section-divider::after{content:'';flex:1;height:0.5px;background:var(--border)}
+
+/* ══ TOAST ══ */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:0.5px solid var(--border2);border-radius:var(--r);padding:12px 20px;font-size:13px;font-weight:500;color:var(--text);z-index:9999;transition:transform .3s cubic-bezier(.4,0,.2,1);white-space:nowrap;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success::before{content:'✓';color:var(--green);font-weight:700}
+.toast.error::before{content:'✗';color:var(--red);font-weight:700}
+.toast.info::before{content:'·';color:var(--blue);font-weight:700}
+
+/* ══ EMPTY STATE ══ */
+.empty-state{text-align:center;padding:36px 20px;color:var(--text3)}
+.empty-icon{font-size:36px;margin-bottom:10px;opacity:.5}
+.empty-title{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:4px}
+.empty-desc{font-size:12px}
+
+/* ══ MODAL ══ */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.hidden{display:none}
+.modal{background:var(--card);border-radius:20px 20px 0 0;padding:24px;width:100%;max-width:500px;max-height:85vh;overflow-y:auto;border-top:0.5px solid var(--border2);animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--border2);border-radius:99px;margin:0 auto 20px}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--text3);margin-bottom:20px}
+
+/* ══ SETTINGS PAGE ══ */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:0.5px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-label{font-size:14px;font-weight:500}
+.setting-sub{font-size:11px;color:var(--text3);margin-top:2px}
+/* Toggle switch */
+.toggle{width:44px;height:24px;border-radius:99px;background:var(--bg3);border:0.5px solid var(--border2);position:relative;cursor:pointer;flex-shrink:0;transition:background .2s}
+.toggle.on{background:var(--green);border-color:var(--green)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on::after{transform:translateX(20px)}
+
+/* ══ STEP GUIDE ══ */
+.step-guide{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.sg{display:flex;gap:12px}
+.sg-num{width:24px;height:24px;border-radius:50%;background:var(--green-dim);border:0.5px solid var(--green-border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--green);flex-shrink:0;margin-top:1px}
+.sg-text{font-size:13px;color:var(--text2);line-height:1.6}
+.sg-text strong{color:var(--text);font-weight:600}
+.code-block{background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--rs);padding:12px 14px;font-family:var(--mono);font-size:10px;color:var(--green);line-height:1.9;cursor:pointer;margin:6px 0;transition:border-color .15s}
+.code-block:hover{border-color:var(--green)}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH SCREEN ══ -->
+<div class="auth-screen" id="auth-screen">
+  <div class="auth-logo">FIT<em>.</em></div>
+  <div class="auth-tagline">Track your fitness journey</div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="authTab('login',this)">Sign in</button>
+      <button class="auth-tab" onclick="authTab('register',this)">Create account</button>
+    </div>
+    <div id="auth-login">
+      <div class="auth-error" id="login-err"></div>
+      <label class="field-label">Username</label>
+      <input type="text" id="l-user" placeholder="your username" autocapitalize="off" autocomplete="off"/>
+      <label class="field-label">Password</label>
+      <input type="password" id="l-pass" placeholder="your password" onkeydown="if(event.key==='Enter')doLogin()"/>
+      <button class="btn btn-primary" style="margin-top:4px" onclick="doLogin()" id="login-btn">Sign in</button>
+    </div>
+    <div id="auth-register" style="display:none">
+      <div class="auth-error" id="reg-err"></div>
+      <label class="field-label">Username</label>
+      <input type="text" id="r-user" placeholder="choose a username" autocapitalize="off" autocomplete="off"/>
+      <label class="field-label">Display name</label>
+      <input type="text" id="r-display" placeholder="your name (e.g. Alex)"/>
+      <label class="field-label">Password</label>
+      <input type="password" id="r-pass" placeholder="choose a password" onkeydown="if(event.key==='Enter')doRegister()"/>
+      <button class="btn btn-primary" style="margin-top:4px" onclick="doRegister()" id="reg-btn">Create account</button>
+      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;line-height:1.6">The first account created becomes the <strong style="color:var(--gold)">Owner</strong> and has full admin access.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PROFILE DROPDOWN ══ -->
+<div class="profile-menu" id="profile-menu">
+  <div class="pm-header">
+    <div class="pm-name" id="pm-name">—</div>
+    <div class="pm-user" id="pm-user">@—</div>
+    <div style="margin-top:8px" id="pm-role-badge"></div>
+  </div>
+  <div class="pm-item" onclick="showPage('settings');closeMenu()">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+    Settings
+  </div>
+  <div class="pm-item" onclick="showPage('admin');closeMenu()" id="pm-admin-link" style="display:none">
+    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Admin panel
+  </div>
+  <div class="pm-item danger" onclick="doLogout()">
+    <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    Sign out
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="app-logo">FIT<em>.</em></div>
+    <div class="topbar-mid">
+      <div class="topbar-sync">
+        <div class="sync-dot" id="sync-dot"></div>
+        <span id="sync-txt">synced</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <!-- Theme toggle -->
+      <div class="icon-btn" onclick="toggleTheme()" title="Toggle theme">
+        <svg viewBox="0 0 24 24" id="theme-icon"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </div>
+      <!-- Avatar -->
+      <div class="avatar-btn" id="avatar-btn" onclick="toggleMenu()">
+        <span id="avatar-letter">?</span>
+        <div class="role-dot" id="role-dot" style="background:var(--green)"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nb active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button class="nb" onclick="showPage('weight',this)">Weight</button>
+    <button class="nb" onclick="showPage('calories',this)">Calories</button>
+    <button class="nb" onclick="showPage('routes',this)">Routes</button>
+    <button class="nb" onclick="showPage('ai',this)">AI Plans</button>
+    <button class="nb" onclick="showPage('compete',this)">Compete</button>
+    <button class="nb" onclick="showPage('settings',this)">Settings</button>
+    <button class="nb" id="admin-nav-btn" onclick="showPage('admin',this)" style="display:none">Admin</button>
+  </div>
+
+  <div class="pages">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><div class="card-dot" style="background:var(--green)"></div>Today</div>
+          <span style="font-size:12px;color:var(--text3);font-weight:500" id="dash-date"></span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-lbl">Weight</div><div class="stat-val" id="d-w" style="color:var(--blue)">—</div><div class="stat-unit">kg current</div></div>
+          <div class="stat-box"><div class="stat-lbl">To goal</div><div class="stat-val" id="d-tg" style="color:var(--orange)">—</div><div class="stat-unit">kg remaining</div></div>
+          <div class="stat-box"><div class="stat-lbl">Cal. left</div><div class="stat-val" id="d-cl" style="color:var(--green)">—</div><div class="stat-unit">kcal today</div></div>
+          <div class="stat-box"><div class="stat-lbl">Rides</div><div class="stat-val" id="d-km" style="color:var(--purple)">—</div><div class="stat-unit">km this week</div></div>
+        </div>
+        <div id="dash-wp" style="display:none" class="prog-wrap">
+          <div class="prog-labels"><span>Weight mission</span><span id="dash-wpct">0%</span></div>
+          <div class="prog-track"><div class="prog-bar" id="dash-wbar" style="width:0%;background:linear-gradient(90deg,var(--blue),var(--green))"></div></div>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-labels"><span>Calories consumed</span><span id="dash-cpct">0%</span></div>
+          <div class="prog-track"><div class="prog-bar" id="dash-cbar" style="width:0%;background:linear-gradient(90deg,var(--green),var(--yellow),var(--orange))"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--blue)"></div>Quick log</div></div>
+        <div class="row2">
+          <div>
+            <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Weight (kg)</div>
+            <div class="irow"><input type="number" id="q-w" placeholder="82.5" style="margin-bottom:0"/><button class="btn btn-sm btn-secondary" onclick="quickWeight()">Log</button></div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Food (kcal)</div>
+            <div class="irow"><input type="number" id="q-c" placeholder="450" style="margin-bottom:0"/><button class="btn btn-sm btn-secondary" onclick="quickCal()">Add</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ WEIGHT ═══ -->
+    <div class="page" id="page-weight">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--blue)"></div>Weight mission</div></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-lbl">Starting</div><div class="stat-val" id="ws" style="color:var(--text2)">—</div><div class="stat-unit">kg</div></div>
+          <div class="stat-box"><div class="stat-lbl">Current</div><div class="stat-val" id="wc" style="color:var(--blue)">—</div><div class="stat-unit">kg</div></div>
+          <div class="stat-box"><div class="stat-lbl">Target</div><div class="stat-val" id="wg" style="color:var(--green)">—</div><div class="stat-unit">kg</div></div>
+          <div class="stat-box"><div class="stat-lbl">Lost</div><div class="stat-val" id="wl" style="color:var(--orange)">—</div><div class="stat-unit">kg total</div></div>
+        </div>
+        <div id="w-prog-sec" style="display:none">
+          <div class="prog-wrap">
+            <div class="prog-labels"><span>Progress</span><span id="w-pct">0%</span></div>
+            <div class="prog-track" style="height:9px"><div class="prog-bar" id="w-bar" style="width:0%;background:linear-gradient(90deg,var(--blue),var(--green))"></div></div>
+          </div>
+          <div style="font-size:12px;color:var(--text3);font-weight:500" id="w-togo"></div>
+        </div>
+        <div style="margin-top:14px">
+          <div class="row2"><input type="number" id="wi-s" placeholder="Start weight (kg)" style="margin-bottom:0"/><input type="number" id="wi-g" placeholder="Goal weight (kg)" style="margin-bottom:0"/></div>
+          <button class="btn btn-primary" style="margin-top:10px" onclick="setGoal()">Set weight mission</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--blue)"></div>Log weight</div></div>
+        <div id="wlog-list"><div class="empty-state"><div class="empty-icon">⚖️</div><div class="empty-title">No entries yet</div></div></div>
+        <div class="irow" style="margin-top:12px">
+          <input type="number" id="wi-log" placeholder="Today's weight (kg)" style="margin-bottom:0"/>
+          <button class="btn btn-primary btn-sm" onclick="logW()">Log</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CALORIES ═══ -->
+    <div class="page" id="page-calories">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--yellow)"></div>Calories today</div></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-lbl">Target</div><div class="stat-val" id="ct-d" style="color:var(--yellow)">1,900</div><div class="stat-unit">kcal</div></div>
+          <div class="stat-box"><div class="stat-lbl">Consumed</div><div class="stat-val" id="cc-d" style="color:var(--orange)">0</div><div class="stat-unit">kcal</div></div>
+          <div class="stat-box"><div class="stat-lbl">Burned</div><div class="stat-val" id="cb-d" style="color:var(--green)">0</div><div class="stat-unit">kcal</div></div>
+          <div class="stat-box"><div class="stat-lbl">Remaining</div><div class="stat-val" id="cr-d" style="color:var(--blue)">1,900</div><div class="stat-unit">kcal left</div></div>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-labels"><span>Consumed vs target</span><span id="c-pct">0%</span></div>
+          <div class="prog-track" style="height:9px"><div class="prog-bar" id="c-bar" style="width:0%;background:linear-gradient(90deg,var(--green),var(--yellow),var(--red))"></div></div>
+        </div>
+        <div class="irow" style="margin-top:10px">
+          <input type="number" id="ct-in" placeholder="Set daily target (kcal)" style="margin-bottom:0"/>
+          <button class="btn btn-secondary btn-sm" onclick="setCalTarget()">Set</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--orange)"></div>Food log</div></div>
+        <div id="food-list"><div class="empty-state"><div class="empty-icon">🍽️</div><div class="empty-title">Nothing logged today</div></div></div>
+        <div style="margin-top:12px">
+          <input type="text" id="f-name" placeholder="Food (e.g. Chicken and rice)"/>
+          <div class="row2" style="margin-bottom:0">
+            <input type="number" id="f-kcal" placeholder="Calories (kcal)" style="margin-bottom:0"/>
+            <button class="btn btn-primary" onclick="logFood()">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ROUTES ═══ -->
+    <div class="page" id="page-routes">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--purple)"></div>Bicycle stats</div></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-lbl">Total km</div><div class="stat-val" id="rt-km" style="color:var(--purple)">0</div><div class="stat-unit">km total</div></div>
+          <div class="stat-box"><div class="stat-lbl">Total burned</div><div class="stat-val" id="rt-kcal" style="color:var(--green)">0</div><div class="stat-unit">kcal</div></div>
+          <div class="stat-box"><div class="stat-lbl">Rides</div><div class="stat-val" id="rt-cnt" style="color:var(--blue)">0</div><div class="stat-unit">total rides</div></div>
+          <div class="stat-box"><div class="stat-lbl">Avg</div><div class="stat-val" id="rt-avg" style="color:var(--orange)">0</div><div class="stat-unit">km per ride</div></div>
+        </div>
+        <div id="routes-list"><div class="empty-state"><div class="empty-icon">🚴</div><div class="empty-title">No rides logged yet</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--purple)"></div>Log new ride</div></div>
+        <input type="text" id="rn" placeholder="Route name (e.g. City park loop)"/>
+        <div class="row2"><input type="number" id="rk" placeholder="Distance (km)"/><input type="number" id="rm" placeholder="Minutes"/></div>
+        <input type="number" id="rc" placeholder="Calories burned (auto if empty)"/>
+        <input type="text" id="rnotes" placeholder="Notes (terrain, conditions...)"/>
+        <button class="btn btn-primary" onclick="addRoute()">+ Log ride</button>
+      </div>
+    </div>
+
+    <!-- ═══ AI PLANS ═══ -->
+    <div class="page" id="page-ai">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--green)"></div>AI fitness advisor</div></div>
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="aiTab('meal',this)">Meal plan</button>
+          <button class="tab-btn" onclick="aiTab('workout',this)">Workout</button>
+          <button class="tab-btn" onclick="aiTab('ask',this)">Ask AI</button>
+        </div>
+        <div id="ait-meal">
+          <div id="meal-out" class="ai-out">Your personalized meal plan will appear here...</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn btn-primary" style="flex:1;min-width:120px" onclick="genMeal()">Generate plan</button>
+            <button class="btn btn-secondary btn-sm" onclick="genMeal('vegetarian')">Vegetarian</button>
+            <button class="btn btn-secondary btn-sm" onclick="genMeal('high-protein')">High protein</button>
+          </div>
+        </div>
+        <div id="ait-workout" style="display:none">
+          <div id="workout-out" class="ai-out">Your personalized workout will appear here...</div>
+          <div class="irow" style="margin:10px 0 8px"><input type="number" id="burn-t" placeholder="Kcal to burn (e.g. 400)" style="margin-bottom:0"/></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary" style="flex:1" onclick="genWorkout()">Generate workout</button>
+            <button class="btn btn-secondary btn-sm" onclick="genWorkout('home')">Home</button>
+            <button class="btn btn-secondary btn-sm" onclick="genWorkout('gym')">Gym</button>
+          </div>
+        </div>
+        <div id="ait-ask" style="display:none">
+          <div id="ask-out" class="ai-out">Ask me anything about your fitness journey...</div>
+          <div class="irow" style="margin-top:10px"><input type="text" id="ask-in" placeholder="Ask anything..." style="margin-bottom:0" onkeydown="if(event.key==='Enter')doAsk()"/><button class="btn btn-primary btn-sm" onclick="doAsk()">Ask</button></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+            <button class="btn btn-secondary btn-sm" style="font-size:11px" onclick="doAskQ('How am I progressing?')">My progress</button>
+            <button class="btn btn-secondary btn-sm" style="font-size:11px" onclick="doAskQ('What should I eat before cycling?')">Pre-ride food</button>
+            <button class="btn btn-secondary btn-sm" style="font-size:11px" onclick="doAskQ('Motivate me to reach my goal')">Motivate me</button>
+            <button class="btn btn-secondary btn-sm" style="font-size:11px" onclick="doAskQ('How many calories to lose 1kg per week?')">Calorie advice</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ COMPETE ═══ -->
+    <div class="page" id="page-compete">
+      <div style="margin:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:-.3px">Competitions</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:2px">Challenge your friends</div>
+          </div>
+          <span class="tag tag-demo">DEMO</span>
+        </div>
+        <div style="background:var(--orange-dim);border:0.5px solid var(--orange-border);border-radius:var(--rs);padding:10px 14px;font-size:12px;color:var(--orange);margin-bottom:16px;line-height:1.6">
+          🏗️ This is a demo preview. Real competitions with friends are coming soon! Data shown is for illustration only.
+        </div>
+      </div>
+
+      <!-- Active competition -->
+      <div class="section-divider">Active now</div>
+      <div style="margin:0 12px">
+        <div class="comp-card active">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <div class="comp-title">🔥 June Weight Loss Challenge</div>
+            <span class="tag tag-green">Active</span>
+          </div>
+          <div class="comp-meta">Most kg lost this month · Ends June 30 · 5 participants</div>
+          <div class="prog-wrap">
+            <div class="prog-labels"><span>Time remaining</span><span>14 days left</span></div>
+            <div class="prog-track"><div class="prog-bar" style="width:53%;background:linear-gradient(90deg,var(--green),var(--blue))"></div></div>
+          </div>
+          <div class="leaderboard-row"><div class="lb-rank gold">🥇</div><div class="lb-name">Alex</div><div class="lb-val">−4.2 kg</div></div>
+          <div class="leaderboard-row"><div class="lb-rank silver">🥈</div><div class="lb-name">Maria</div><div class="lb-val">−3.8 kg</div></div>
+          <div class="leaderboard-row"><div class="lb-rank bronze">🥉</div><div class="lb-name">Jordan</div><div class="lb-val">−2.1 kg</div></div>
+          <div class="leaderboard-row"><div class="lb-rank" style="color:var(--text3)">4</div><div class="lb-name">Chris</div><div class="lb-val" style="color:var(--text3)">−1.5 kg</div></div>
+          <div class="leaderboard-row"><div class="lb-rank" style="color:var(--text3)">5</div><div class="lb-name">Sam</div><div class="lb-val" style="color:var(--text3)">−0.8 kg</div></div>
+        </div>
+      </div>
+
+      <!-- Upcoming -->
+      <div class="section-divider">Upcoming</div>
+      <div style="margin:0 12px;display:flex;flex-direction:column;gap:0">
+        <div class="comp-card gold">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+            <div class="comp-title">🚴 100km Cycling Sprint</div>
+            <span class="tag" style="background:var(--gold-dim);color:var(--gold);border-color:rgba(240,192,64,.3)">July</span>
+          </div>
+          <div class="comp-meta">Most km cycled in July · Winner gets glory 🏆</div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:8px;font-size:11px">Join when live</button>
+        </div>
+        <div class="comp-card silver" style="margin-top:10px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+            <div class="comp-title">🏃 Calorie Burner Cup</div>
+            <span class="tag" style="background:var(--blue-dim);color:var(--blue);border-color:var(--blue-border)">August</span>
+          </div>
+          <div class="comp-meta">Most calories burned in a week · All exercise types count</div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:8px;font-size:11px">Join when live</button>
+        </div>
+      </div>
+
+      <!-- Past -->
+      <div class="section-divider">Past results</div>
+      <div style="margin:0 12px">
+        <div class="comp-card bronze">
+          <div class="comp-title">💪 May Consistency Challenge</div>
+          <div class="comp-meta">Most days logged · Ended May 31 · Winner: Alex 🏆</div>
+          <div class="leaderboard-row"><div class="lb-rank gold">🥇</div><div class="lb-name">Alex</div><div class="lb-val">28 days</div></div>
+          <div class="leaderboard-row"><div class="lb-rank silver">🥈</div><div class="lb-name">Jordan</div><div class="lb-val">24 days</div></div>
+        </div>
+      </div>
+
+      <div style="margin:16px 12px 0">
+        <button class="btn btn-secondary" onclick="showToast('Competition creation coming soon!','info')">+ Create competition (coming soon)</button>
+      </div>
+    </div>
+
+    <!-- ═══ SETTINGS ═══ -->
+    <div class="page" id="page-settings">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--green)"></div>AI configuration</div></div>
+        <div style="font-size:13px;color:var(--text3);margin-bottom:14px;line-height:1.6;background:var(--green-dim);border:0.5px solid var(--green-border);border-radius:var(--rs);padding:10px 12px">
+          🔒 Your API key is saved in the database — not in your browser. It loads automatically on all devices.
+        </div>
+        <select id="prov-sel" onchange="updateProvInfo()" style="margin-bottom:8px">
+          <option value="groq">Groq — Free, Llama 3.3 70B (recommended)</option>
+          <option value="gemini">Google Gemini 2.0 Flash</option>
+          <option value="openrouter">OpenRouter — 50+ free models</option>
+        </select>
+        <div id="prov-info" style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.8;background:var(--bg3);padding:10px 12px;border-radius:var(--rs);border:0.5px solid var(--border)"></div>
+        <input type="password" id="key-in" placeholder="Paste your API key here..."/>
+        <button class="btn btn-primary" onclick="saveKey()">Save API key to cloud</button>
+        <div id="key-msg" style="font-size:12px;color:var(--text3);margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--blue)"></div>Appearance</div></div>
+        <div class="setting-row">
+          <div><div class="setting-label">Dark mode</div><div class="setting-sub">Toggle between dark and light</div></div>
+          <div class="toggle on" id="theme-toggle" onclick="toggleTheme()"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--orange)"></div>Profile</div></div>
+        <input type="text" id="p-name" placeholder="Display name"/>
+        <div class="row2"><input type="number" id="p-age" placeholder="Age"/><input type="number" id="p-height" placeholder="Height (cm)"/></div>
+        <select id="p-gender" style="margin-bottom:10px"><option value="">Select gender</option><option value="male">Male</option><option value="female">Female</option></select>
+        <button class="btn btn-primary" onclick="saveProfile()">Save profile</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--blue)"></div>Supabase setup guide</div></div>
+        <div class="step-guide">
+          <div class="sg"><div class="sg-num">1</div><div class="sg-text">Go to <strong>supabase.com</strong> → New project → wait ~60 seconds</div></div>
+          <div class="sg"><div class="sg-num">2</div><div class="sg-text">Go to <strong>SQL Editor</strong> → paste and run this SQL:</div></div>
+        </div>
+        <div class="code-block" onclick="copySQL()">
+CREATE TABLE profiles (id TEXT PRIMARY KEY, username TEXT UNIQUE, display_name TEXT, password_hash TEXT, role TEXT DEFAULT 'member', is_banned BOOLEAN DEFAULT false, created_at TIMESTAMPTZ DEFAULT now());<br>
+CREATE TABLE fitness_data (user_id TEXT PRIMARY KEY, payload JSONB, updated_at TIMESTAMPTZ DEFAULT now());<br>
+CREATE TABLE fitness_settings (user_id TEXT PRIMARY KEY, settings JSONB, updated_at TIMESTAMPTZ DEFAULT now());<br>
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;<br>
+ALTER TABLE fitness_data ENABLE ROW LEVEL SECURITY;<br>
+ALTER TABLE fitness_settings ENABLE ROW LEVEL SECURITY;<br>
+CREATE POLICY "allow all" ON profiles FOR ALL USING (true);<br>
+CREATE POLICY "allow all" ON fitness_data FOR ALL USING (true);<br>
+CREATE POLICY "allow all" ON fitness_settings FOR ALL USING (true);
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:10px">↑ Tap to copy</div>
+        <div class="step-guide">
+          <div class="sg"><div class="sg-num">3</div><div class="sg-text">Go to <strong>Settings → API</strong> → copy Project URL + anon key</div></div>
+          <div class="sg"><div class="sg-num">4</div><div class="sg-text">In <strong>Vercel → Environment Variables</strong> add:</div></div>
+        </div>
+        <div class="code-block" onclick="copyEnv()">SUPABASE_URL=https://xxx.supabase.co<br>SUPABASE_ANON_KEY=eyJ...<br>GROQ_API_KEY=gsk_...<br>SALT=your_random_secret_string</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:10px">↑ Tap to copy template</div>
+        <div class="step-guide">
+          <div class="sg"><div class="sg-num">5</div><div class="sg-text">Redeploy on Vercel — done! Share the URL with friends. First account created is the Owner.</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-dot" style="background:var(--red)"></div>Account</div></div>
+        <button class="btn btn-secondary" style="margin-bottom:8px" onclick="doLogout()">Sign out</button>
+        <button class="btn btn-danger" onclick="clearLocal()">Clear local data</button>
+      </div>
+    </div>
+
+    <!-- ═══ ADMIN PANEL ═══ -->
+    <div class="page" id="page-admin">
+      <div style="margin:12px">
+        <div style="font-size:20px;font-weight:800;letter-spacing:-.3px;margin-bottom:4px">Admin panel</div>
+        <div style="font-size:12px;color:var(--text3)">Manage users, roles, and access</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><div class="card-dot" style="background:var(--purple)"></div>All users</div>
+          <button class="btn btn-secondary btn-sm" onclick="loadUsers()">Refresh</button>
+        </div>
+        <div id="users-list"><div class="empty-state"><div class="empty-icon">👥</div><div class="empty-title">Loading...</div></div></div>
+      </div>
+    </div>
+
+  </div><!-- /pages -->
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+const DDEF = { profile:{}, weightLog:[], routes:[], foodLog:[], startW:0, curW:0, goalW:0, calTgt:1900, calCon:0, calBrn:0, mealPlan:'', workoutPlan:'' };
+let D = {...DDEF};
+let S = { apiKey:'', provider:'groq' };
+let USER = null; // logged in user object
+let syncTimer = null;
+const THEME_KEY = 'fit_theme';
+
+// ══════════════════════════════════════════════════════════════
+// THEME
+// ══════════════════════════════════════════════════════════════
+function initTheme(){
+  const t = localStorage.getItem(THEME_KEY) || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  const tog = document.getElementById('theme-toggle');
+  const icon = document.getElementById('theme-icon');
+  tog.classList.toggle('on', t === 'dark');
+  updateThemeIcon(t);
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem(THEME_KEY, next);
+  document.getElementById('theme-toggle').classList.toggle('on', next === 'dark');
+  updateThemeIcon(next);
+}
+function updateThemeIcon(t){
+  const icon = document.getElementById('theme-icon');
+  icon.innerHTML = t === 'dark'
+    ? '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>'
+    : '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+}
+
+// ══════════════════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════════════════
+function authTab(t, btn){
+  document.querySelectorAll('.auth-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('auth-login').style.display = t==='login'?'block':'none';
+  document.getElementById('auth-register').style.display = t==='register'?'block':'none';
+}
+
+async function doLogin(){
+  const u = document.getElementById('l-user').value.trim();
+  const p = document.getElementById('l-pass').value;
+  if(!u||!p) return showErr('login-err','Fill in all fields');
+  setLoading('login-btn', true);
+  const r = await api('/api/auth', { action:'login', username:u, password:p });
+  setLoading('login-btn', false);
+  if(!r.ok) return showErr('login-err', r.error);
+  onLogin(r.user);
+}
+
+async function doRegister(){
+  const u = document.getElementById('r-user').value.trim();
+  const d = document.getElementById('r-display').value.trim();
+  const p = document.getElementById('r-pass').value;
+  if(!u||!p) return showErr('reg-err','Username and password required');
+  if(u.length < 2) return showErr('reg-err','Username must be at least 2 characters');
+  if(p.length < 4) return showErr('reg-err','Password must be at least 4 characters');
+  setLoading('reg-btn', true);
+  const r = await api('/api/auth', { action:'register', username:u, displayName:d||u, password:p });
+  setLoading('reg-btn', false);
+  if(!r.ok) return showErr('reg-err', r.error);
+  onLogin(r.user);
+}
+
+function onLogin(user){
+  USER = user;
+  localStorage.setItem('fit_user', JSON.stringify(user));
+  document.getElementById('auth-screen').classList.add('hidden');
+  updateUserUI();
+  loadData();
+  loadSettings();
+  showToast(`Welcome back, ${user.display_name}! 👋`, 'success');
+}
+
+function doLogout(){
+  USER = null;
+  localStorage.removeItem('fit_user');
+  D = {...DDEF};
+  S = { apiKey:'', provider:'groq' };
+  document.getElementById('auth-screen').classList.remove('hidden');
+  closeMenu();
+  showToast('Signed out', 'info');
+}
+
+function updateUserUI(){
+  if(!USER) return;
+  const init = (USER.display_name||USER.username||'?')[0].toUpperCase();
+  document.getElementById('avatar-letter').textContent = init;
+  document.getElementById('pm-name').textContent = USER.display_name || USER.username;
+  document.getElementById('pm-user').textContent = '@' + USER.username;
+  const roleBadge = document.getElementById('pm-role-badge');
+  const roleClass = {'owner':'tag-owner','admin':'tag-admin','member':'tag-member'}[USER.role]||'tag-member';
+  const roleLabel = {'owner':'👑 Owner','admin':'🛡️ Admin','member':'Member'}[USER.role]||'Member';
+  roleBadge.innerHTML = `<span class="tag ${roleClass}">${roleLabel}</span>`;
+  // Role dot color
+  const rdot = document.getElementById('role-dot');
+  rdot.style.background = USER.role==='owner'?'var(--gold)':USER.role==='admin'?'var(--purple)':'var(--green)';
+  // Show admin panel link & nav
+  const isAdmin = USER.role==='owner'||USER.role==='admin';
+  document.getElementById('pm-admin-link').style.display = isAdmin?'flex':'none';
+  document.getElementById('admin-nav-btn').style.display = isAdmin?'block':'none';
+}
+
+function toggleMenu(){
+  document.getElementById('profile-menu').classList.toggle('open');
+}
+function closeMenu(){
+  document.getElementById('profile-menu').classList.remove('open');
+}
+document.addEventListener('click', e => {
+  if(!e.target.closest('#profile-menu')&&!e.target.closest('#avatar-btn')) closeMenu();
+});
+
+// ══════════════════════════════════════════════════════════════
+// DATA SYNC
+// ══════════════════════════════════════════════════════════════
+function setSyncUI(s){
+  const dot=document.getElementById('sync-dot');
+  const txt=document.getElementById('sync-txt');
+  dot.className='sync-dot'+(s==='busy'?' busy':s==='off'?' off':'');
+  txt.textContent=s==='busy'?'syncing...':s==='off'?'offline':'synced';
+}
+
+async function saveData(){
+  if(!USER) return;
+  setSyncUI('busy');
+  const r = await api(`/api/data?user=${encodeURIComponent(USER.id)}`, D, 'POST', { payload: D });
+  setSyncUI(r?.ok?'synced':'off');
+}
+
+async function loadData(){
+  if(!USER) return;
+  setSyncUI('busy');
+  const r = await fetch(`/api/data?user=${encodeURIComponent(USER.id)}`).then(r=>r.json()).catch(()=>null);
+  if(r?.ok && r.data){ D={...DDEF,...r.data}; }
+  else { const loc=localStorage.getItem('fit_data_'+USER.id); if(loc) try{D={...DDEF,...JSON.parse(loc)};}catch(e){} }
+  setSyncUI(r?.ok?'synced':'off');
+  renderAll();
+}
+
+async function loadSettings(){
+  if(!USER) return;
+  const r = await fetch(`/api/settings?user=${encodeURIComponent(USER.id)}`).then(r=>r.json()).catch(()=>null);
+  if(r?.ok && r.settings){ S=r.settings; updateAIBadge(); if(document.getElementById('prov-sel')) document.getElementById('prov-sel').value=S.provider||'groq'; }
+}
+
+async function saveSettings(){
+  if(!USER) return;
+  const r = await fetch('/api/settings', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({user:USER.id, settings:S}) }).then(r=>r.json()).catch(()=>null);
+  return r;
+}
+
+function scheduleSave(){
+  if(USER) localStorage.setItem('fit_data_'+USER.id, JSON.stringify(D));
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(saveData, 1500);
+}
+
+function updateAIBadge(){ /* visual only in topbar removed to keep clean */ }
+
+// ══════════════════════════════════════════════════════════════
+// AI
+// ══════════════════════════════════════════════════════════════
+async function callAI(prompt){
+  if(!S.apiKey) return 'No API key configured. Go to Settings → AI configuration to add your free Groq key.';
+  const p=D.profile;
+  const sys=`You are a personal fitness AI. User: ${p.name||USER?.display_name||'user'}, ${p.age||'?'}yo, ${p.gender||''}, ${p.height||'?'}cm. Current weight: ${D.curW||'?'}kg, goal: ${D.goalW||'?'}kg, target calories: ${D.calTgt}kcal/day. Cycling total: ${D.routes.reduce((a,r)=>a+r.km,0).toFixed(1)}km across ${D.routes.length} rides. Be specific, practical, motivating.`;
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:S.provider,apiKey:S.apiKey,messages:[{role:'user',content:prompt}],systemPrompt:sys})});
+    const d=await r.json();
+    if(S.provider==='gemini') return d.candidates?.[0]?.content?.parts?.[0]?.text||d.error?.message||'No response';
+    return d.choices?.[0]?.message?.content||d.error?.message||'No response';
+  }catch(e){return 'Error: '+e.message;}
+}
+async function genMeal(v=''){
+  const el=document.getElementById('meal-out');
+  el.textContent='Generating your meal plan...';el.classList.add('loading');
+  const vt=v==='vegetarian'?'Make it vegetarian.':v==='high-protein'?'Focus on high protein.':'';
+  const txt=await callAI(`Create a detailed daily meal plan for weight loss. Target: ${D.calTgt} kcal. ${vt} Include breakfast, snack, lunch, snack, dinner. For each: name, ingredients, calories, macros. Format clearly.`);
+  el.textContent=txt;el.classList.remove('loading');D.mealPlan=txt;scheduleSave();
+}
+async function genWorkout(v=''){
+  const el=document.getElementById('workout-out');
+  el.textContent='Building your workout...';el.classList.add('loading');
+  const b=document.getElementById('burn-t').value||'400';
+  const loc=v==='home'?'at home with no equipment':v==='gym'?'at the gym':'at home or gym';
+  const txt=await callAI(`Create a workout to burn ${b} calories ${loc}. Include: warm-up, exercises (sets/reps/duration, kcal each), cool-down. Total burn at end.`);
+  el.textContent=txt;el.classList.remove('loading');D.workoutPlan=txt;scheduleSave();
+}
+async function doAsk(){ const q=document.getElementById('ask-in').value.trim(); if(!q)return; document.getElementById('ask-in').value=''; await doAskQ(q); }
+async function doAskQ(q){ const el=document.getElementById('ask-out'); el.textContent='Thinking...';el.classList.add('loading'); const txt=await callAI(q); el.textContent=txt;el.classList.remove('loading'); }
+
+// ══════════════════════════════════════════════════════════════
+// WEIGHT
+// ══════════════════════════════════════════════════════════════
+function setGoal(){
+  const s=parseFloat(document.getElementById('wi-s').value);
+  const g=parseFloat(document.getElementById('wi-g').value);
+  if(!s||!g) return showToast('Enter both values','error');
+  D.startW=s;D.goalW=g;if(!D.curW)D.curW=s;
+  document.getElementById('wi-s').value='';document.getElementById('wi-g').value='';
+  scheduleSave();renderWeight();renderDash();showToast('Weight mission set ✓','success');
+}
+function logW(){ const w=parseFloat(document.getElementById('wi-log').value); if(!w)return; D.weightLog.unshift({date:today(),w,ts:Date.now()}); D.curW=w; document.getElementById('wi-log').value=''; scheduleSave();renderWeight();renderDash();showToast(`${w} kg logged ✓`,'success'); }
+function quickWeight(){ const w=parseFloat(document.getElementById('q-w').value); if(!w)return; D.weightLog.unshift({date:today(),w,ts:Date.now()});D.curW=w;document.getElementById('q-w').value='';scheduleSave();renderWeight();renderDash();showToast(`${w} kg logged ✓`,'success'); }
+function renderWeight(){
+  document.getElementById('ws').textContent=D.startW||'—';document.getElementById('wc').textContent=D.curW||'—';document.getElementById('wg').textContent=D.goalW||'—';
+  const lost=D.startW&&D.curW?(D.startW-D.curW).toFixed(1):'—';document.getElementById('wl').textContent=lost;
+  if(D.curW&&D.goalW&&D.startW){
+    const total=D.startW-D.goalW,done=D.startW-D.curW,pct=total>0?Math.max(0,Math.min(100,Math.round(done/total*100))):0;
+    document.getElementById('w-pct').textContent=pct+'%';document.getElementById('w-bar').style.width=pct+'%';
+    document.getElementById('w-togo').textContent=Math.max(0,(D.curW-D.goalW).toFixed(1))+' kg remaining';
+    document.getElementById('w-prog-sec').style.display='block';
+  }
+  const el=document.getElementById('wlog-list');
+  if(!D.weightLog.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">⚖️</div><div class="empty-title">No entries yet</div></div>';return;}
+  el.innerHTML=D.weightLog.slice(0,10).map((e,i)=>{
+    const p=D.weightLog[i+1];let diff='';
+    if(p){const d=(e.w-p.w).toFixed(1);diff=`<span class="wlog-diff" style="color:${d<0?'var(--green)':'var(--red)'}">${d>0?'+':''}${d}kg</span>`;}
+    return `<div class="wlog-item"><span class="wlog-date">${e.date}</span><span class="wlog-val">${e.w}kg</span>${diff}</div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// CALORIES
+// ══════════════════════════════════════════════════════════════
+function setCalTarget(){const v=parseInt(document.getElementById('ct-in').value);if(!v)return;D.calTgt=v;document.getElementById('ct-in').value='';scheduleSave();renderCal();renderDash();showToast('Target set ✓','success');}
+function logFood(){const n=document.getElementById('f-name').value.trim();const k=parseInt(document.getElementById('f-kcal').value);if(!n||!k)return showToast('Enter name and calories','error');D.foodLog.unshift({name:n,kcal:k,date:today(),ts:Date.now()});D.calCon+=k;document.getElementById('f-name').value='';document.getElementById('f-kcal').value='';scheduleSave();renderCal();renderDash();showToast(`${n} logged ✓`,'success');}
+function quickCal(){const k=parseInt(document.getElementById('q-c').value);if(!k)return;D.calCon+=k;document.getElementById('q-c').value='';scheduleSave();renderCal();renderDash();showToast(`${k} kcal added ✓`,'success');}
+function delFood(i){D.calCon=Math.max(0,D.calCon-D.foodLog[i].kcal);D.foodLog.splice(i,1);scheduleSave();renderCal();renderDash();}
+function renderCal(){
+  const net=Math.max(0,D.calTgt+D.calBrn-D.calCon);const pct=D.calTgt>0?Math.min(100,Math.round(D.calCon/D.calTgt*100)):0;
+  document.getElementById('ct-d').textContent=D.calTgt.toLocaleString();document.getElementById('cc-d').textContent=D.calCon.toLocaleString();document.getElementById('cb-d').textContent=D.calBrn.toLocaleString();document.getElementById('cr-d').textContent=net.toLocaleString();document.getElementById('c-pct').textContent=pct+'%';document.getElementById('c-bar').style.width=pct+'%';
+  const el=document.getElementById('food-list');const td=D.foodLog.filter(f=>f.date===today());
+  if(!td.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">🍽️</div><div class="empty-title">Nothing logged today</div></div>';return;}
+  el.innerHTML=td.map((f,i)=>`<div class="list-item"><div class="li-icon" style="background:var(--orange-dim)">🍽️</div><div class="li-main"><div class="li-title">${f.name}</div></div><div class="li-right" style="color:var(--orange)">${f.kcal} kcal</div><button class="del-btn" onclick="delFood(${i})">×</button></div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// ROUTES
+// ══════════════════════════════════════════════════════════════
+function addRoute(){const n=document.getElementById('rn').value.trim();const k=parseFloat(document.getElementById('rk').value)||0;const m=parseInt(document.getElementById('rm').value)||0;const ci=parseInt(document.getElementById('rc').value)||0;const notes=document.getElementById('rnotes').value.trim();if(!n&&!k)return showToast('Enter name or distance','error');const kcal=ci||Math.round(k*22+m*6);D.routes.unshift({name:n||'Ride',km:k,min:m,kcal,notes,date:today(),id:Date.now()});D.calBrn+=kcal;['rn','rk','rm','rc','rnotes'].forEach(id=>document.getElementById(id).value='');scheduleSave();renderRoutes();renderCal();renderDash();showToast(`${k}km ride logged ✓`,'success');}
+function delRoute(id){const r=D.routes.find(x=>x.id===id);if(r)D.calBrn=Math.max(0,D.calBrn-r.kcal);D.routes=D.routes.filter(x=>x.id!==id);scheduleSave();renderRoutes();renderCal();renderDash();}
+function renderRoutes(){
+  const tk=D.routes.reduce((a,r)=>a+r.km,0),tc=D.routes.reduce((a,r)=>a+r.kcal,0),avg=D.routes.length?(tk/D.routes.length).toFixed(1):0;
+  document.getElementById('rt-km').textContent=tk.toFixed(1);document.getElementById('rt-kcal').textContent=tc.toLocaleString();document.getElementById('rt-cnt').textContent=D.routes.length;document.getElementById('rt-avg').textContent=avg;
+  const el=document.getElementById('routes-list');
+  if(!D.routes.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">🚴</div><div class="empty-title">No rides yet</div></div>';return;}
+  el.innerHTML=D.routes.map(r=>`<div class="route-card"><div class="route-top"><div class="route-name">${r.name}</div><div style="display:flex;align-items:center;gap:8px"><span class="route-km">${r.km}km</span><button class="del-btn" onclick="delRoute(${r.id})">×</button></div></div><div class="route-meta">${r.date}${r.min?' · '+r.min+'min':''}${r.kcal?' · '+r.kcal+' kcal':''}${r.notes?' · '+r.notes:''}</div></div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════════
+function renderDash(){
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
+  document.getElementById('d-w').textContent=D.curW||'—';
+  document.getElementById('d-tg').textContent=D.curW&&D.goalW?Math.max(0,(D.curW-D.goalW).toFixed(1)):'—';
+  document.getElementById('d-cl').textContent=Math.max(0,D.calTgt+D.calBrn-D.calCon).toLocaleString();
+  document.getElementById('d-km').textContent=D.routes.slice(0,7).reduce((a,r)=>a+r.km,0).toFixed(1);
+  if(D.curW&&D.goalW&&D.startW){const t=D.startW-D.goalW,d=D.startW-D.curW,p=t>0?Math.max(0,Math.min(100,Math.round(d/t*100))):0;document.getElementById('dash-wpct').textContent=p+'%';document.getElementById('dash-wbar').style.width=p+'%';document.getElementById('dash-wp').style.display='block';}
+  const cp=D.calTgt>0?Math.min(100,Math.round(D.calCon/D.calTgt*100)):0;document.getElementById('dash-cpct').textContent=cp+'%';document.getElementById('dash-cbar').style.width=cp+'%';
+}
+
+// ══════════════════════════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════════════════════════
+function updateProvInfo(){
+  const info={groq:'→ console.groq.com\nSign up free (no card) → API Keys → Create API Key → copy\nModel: Llama 3.3 70B · Very fast · ~14,400 req/day free',gemini:'→ aistudio.google.com\nSign in with Google → Get API key → Create API key → copy\nModel: Gemini 2.0 Flash · 1,500 req/day free',openrouter:'→ openrouter.ai\nSign up → Dashboard → Keys → Create key → copy\nAccess 50+ free models with one key'};
+  document.getElementById('prov-info').textContent=info[document.getElementById('prov-sel').value]||'';
+}
+async function saveKey(){
+  const k=document.getElementById('key-in').value.trim();const p=document.getElementById('prov-sel').value;
+  if(!k)return;S={apiKey:k,provider:p};document.getElementById('key-in').value='';
+  const r=await saveSettings();
+  if(r?.ok){document.getElementById('key-msg').textContent='✓ API key saved to cloud';document.getElementById('key-msg').style.color='var(--green)';showToast('API key saved to cloud ✓','success');}
+  else{document.getElementById('key-msg').textContent='⚠ Saved locally only (Supabase not set up yet)';document.getElementById('key-msg').style.color='var(--orange)';}
+}
+function saveProfile(){D.profile={name:document.getElementById('p-name').value.trim(),age:document.getElementById('p-age').value,gender:document.getElementById('p-gender').value,height:document.getElementById('p-height').value};scheduleSave();showToast('Profile saved ✓','success');}
+function copySQL(){navigator.clipboard.writeText(`CREATE TABLE profiles (id TEXT PRIMARY KEY, username TEXT UNIQUE, display_name TEXT, password_hash TEXT, role TEXT DEFAULT 'member', is_banned BOOLEAN DEFAULT false, created_at TIMESTAMPTZ DEFAULT now());\nCREATE TABLE fitness_data (user_id TEXT PRIMARY KEY, payload JSONB, updated_at TIMESTAMPTZ DEFAULT now());\nCREATE TABLE fitness_settings (user_id TEXT PRIMARY KEY, settings JSONB, updated_at TIMESTAMPTZ DEFAULT now());\nALTER TABLE profiles ENABLE ROW LEVEL SECURITY;\nALTER TABLE fitness_data ENABLE ROW LEVEL SECURITY;\nALTER TABLE fitness_settings ENABLE ROW LEVEL SECURITY;\nCREATE POLICY "allow all" ON profiles FOR ALL USING (true);\nCREATE POLICY "allow all" ON fitness_data FOR ALL USING (true);\nCREATE POLICY "allow all" ON fitness_settings FOR ALL USING (true);`).then(()=>showToast('SQL copied ✓','success'));}
+function copyEnv(){navigator.clipboard.writeText('SUPABASE_URL=https://xxx.supabase.co\nSUPABASE_ANON_KEY=eyJ...\nGROQ_API_KEY=gsk_...\nSALT=your_random_secret_here').then(()=>showToast('Template copied ✓','success'));}
+function clearLocal(){if(!confirm('Clear local data?'))return;if(USER)localStorage.removeItem('fit_data_'+USER.id);D={...DDEF};renderAll();showToast('Local data cleared','info');}
+
+// ══════════════════════════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════════════════════════
+async function loadUsers(){
+  if(!USER) return;
+  const r=await api('/api/admin',{action:'listUsers',requesterId:USER.id});
+  if(!r.ok){document.getElementById('users-list').innerHTML=`<div class="empty-state"><div class="empty-title">Error: ${r.error}</div></div>`;return;}
+  const el=document.getElementById('users-list');
+  if(!r.users?.length){el.innerHTML='<div class="empty-state"><div class="empty-title">No users found</div></div>';return;}
+  el.innerHTML=r.users.map(u=>{
+    const init=(u.display_name||u.username||'?')[0].toUpperCase();
+    const roleClass={'owner':'tag-owner','admin':'tag-admin','member':'tag-member'}[u.role]||'tag-member';
+    const roleLabel={'owner':'👑 Owner','admin':'🛡️ Admin','member':'Member'}[u.role]||'Member';
+    const isSelf=u.id===USER.id;
+    const isOwner=USER.role==='owner';
+    const isAdmin=USER.role==='owner'||USER.role==='admin';
+    let actions='';
+    if(!isSelf){
+      if(u.is_banned){actions+=`<button class="btn btn-secondary btn-sm" onclick="adminAction('unbanUser','${u.id}')">Unban</button>`;}
+      else if(u.role!=='owner'&&isAdmin){actions+=`<button class="btn btn-danger btn-sm" onclick="adminAction('banUser','${u.id}')">Ban</button>`;}
+      if(isOwner&&u.role!=='owner'){
+        if(u.role==='admin'){actions+=`<button class="btn btn-secondary btn-sm" onclick="adminAction('setRole','${u.id}','member')">Demote</button>`;}
+        else{actions+=`<button class="btn btn-secondary btn-sm" onclick="adminAction('setRole','${u.id}','admin')">Make admin</button>`;}
+      }
+    }
+    return `<div class="user-card"><div class="user-avatar">${init}</div><div class="user-info"><div class="user-name">${u.display_name||u.username}</div><div class="user-sub">@${u.username} · Joined ${u.created_at?.slice(0,10)||'?'}</div><div style="margin-top:4px;display:flex;gap:6px;align-items:center"><span class="tag ${roleClass}">${roleLabel}</span>${u.is_banned?'<span class="tag tag-banned">Banned</span>':''}</div></div><div class="user-actions" style="flex-direction:column;gap:4px">${actions}</div></div>`;
+  }).join('');
+}
+
+async function adminAction(action, targetId, role){
+  const r=await api('/api/admin',{action,requesterId:USER.id,targetId,...(role?{role}:{})});
+  if(r.ok){showToast('Done ✓','success');loadUsers();}
+  else showToast(r.error||'Failed','error');
+}
+
+// ══════════════════════════════════════════════════════════════
+// NAVIGATION & HELPERS
+// ══════════════════════════════════════════════════════════════
+function aiTab(t,btn){document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));btn.classList.add('active');['meal','workout','ask'].forEach(x=>document.getElementById('ait-'+x).style.display=x===t?'block':'none');}
+function showPage(p,btn){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  if(btn)btn.classList.add('active');
+  else{const idx=['dashboard','weight','calories','routes','ai','compete','settings','admin'].indexOf(p);document.querySelectorAll('.nb')[idx]?.classList.add('active');}
+  if(p==='admin')loadUsers();
+}
+function renderAll(){renderDash();renderWeight();renderCal();renderRoutes();if(D.mealPlan)document.getElementById('meal-out').textContent=D.mealPlan;if(D.workoutPlan)document.getElementById('workout-out').textContent=D.workoutPlan;if(D.profile.name){document.getElementById('p-name').value=D.profile.name;}if(D.profile.age)document.getElementById('p-age').value=D.profile.age;if(D.profile.gender)document.getElementById('p-gender').value=D.profile.gender;if(D.profile.height)document.getElementById('p-height').value=D.profile.height;}
+function today(){const d=new Date();return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate();}
+function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+type;clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800);}
+function showErr(id,msg){const el=document.getElementById(id);el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',4000);}
+function setLoading(id,on){const b=document.getElementById(id);if(b){b.disabled=on;b.textContent=on?(b.textContent.includes('Sign in')?'Signing in...':'Creating...'):(b.textContent.includes('Signing')?'Sign in':'Create account');}}
+
+async function api(url, body, method='POST', extra=null){
+  try{
+    const payload = extra || body;
+    const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:method!=='GET'?JSON.stringify(payload):undefined});
+    return r.json();
+  }catch(e){return {ok:false,error:e.message};}
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+initTheme();
+updateProvInfo();
+
+// Try to restore session
+const savedUser = localStorage.getItem('fit_user');
+if(savedUser){
+  try{
+    const u=JSON.parse(savedUser);
+    if(u?.id){ onLogin(u); }
+    else document.getElementById('auth-screen').classList.remove('hidden');
+  }catch(e){ document.getElementById('auth-screen').classList.remove('hidden'); }
+} else {
+  document.getElementById('auth-screen').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
